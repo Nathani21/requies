@@ -1,14 +1,14 @@
 import "./style.css";
-import { AMAN_PROPERTIES, type AmanProperty } from "./data/amanProperties";
-import { parseAmanUIEvent, type AmanUIEvent } from "./contracts/events";
+import { HOTELS, findHotel, type Hotel } from "./data/hotels";
+import { parseConciergeUIEvent, type ConciergeUIEvent } from "./contracts/events";
 import {
-  AmanLiveKitConciergeClient,
+  ConciergeClient,
   type ConciergeConnectionState,
 } from "./livekit/client";
 
 interface InquiryDraft {
   slug: string;
-  suiteType: string;
+  roomType: string;
   checkIn?: string;
   nights?: number;
   guests: number;
@@ -30,7 +30,7 @@ interface AppState {
 }
 
 const state: AppState = {
-  visibleSlugs: AMAN_PROPERTIES.map((p) => p.slug),
+  visibleSlugs: HOTELS.map((p) => p.slug),
   focusedSlug: null,
   focusedSection: null,
   compareSlugs: [],
@@ -101,10 +101,10 @@ const videoObserver = new MutationObserver(() => {
 videoObserver.observe(avatarVideoEl, { childList: true, subtree: true });
 syncAvatarPlaceholder();
 
-const livekitClient = new AmanLiveKitConciergeClient({
+const livekitClient = new ConciergeClient({
   tokenEndpoint: "/token",
-  roomName: "aman-concierge-demo",
-  topic: "aman.ui",
+  roomName: "requies-demo",
+  topic: "requies.ui",
   videoContainer: avatarVideoEl,
   audioContainer: avatarAudioEl,
   onStateChange: (nextState, detail) => {
@@ -130,13 +130,12 @@ const livekitClient = new AmanLiveKitConciergeClient({
   },
 });
 
-function applyValidatedUIEvent(event: AmanUIEvent): void {
+function applyValidatedUIEvent(event: ConciergeUIEvent): void {
   switch (event.type) {
     case "curate": {
-      const allowed = new Set(AMAN_PROPERTIES.map((p) => p.slug));
-      const next = event.slugs.filter((s) => allowed.has(s));
-      state.visibleSlugs = next.length > 0 ? next : AMAN_PROPERTIES.map((p) => p.slug);
-      state.lastStatus = `Curated ${state.visibleSlugs.length} sanctuaries`;
+      state.visibleSlugs =
+        event.slugs.length > 0 ? event.slugs : HOTELS.map((hotel) => hotel.slug);
+      state.lastStatus = `Curated ${state.visibleSlugs.length} hotels`;
       break;
     }
     case "focus": {
@@ -150,13 +149,13 @@ function applyValidatedUIEvent(event: AmanUIEvent): void {
     }
     case "compare": {
       state.compareSlugs = event.slugs;
-      state.lastStatus = `Comparing ${event.slugs.length} sanctuaries`;
+      state.lastStatus = `Comparing ${event.slugs.length} hotels`;
       break;
     }
     case "stage_inquiry": {
       state.inquiryDraft = {
         slug: event.slug,
-        suiteType: event.suiteType,
+        roomType: event.roomType,
         checkIn: event.checkIn,
         nights: event.nights,
         guests: event.guests,
@@ -172,7 +171,7 @@ function applyValidatedUIEvent(event: AmanUIEvent): void {
 }
 
 function applyUIEvent(raw: unknown): void {
-  const event: AmanUIEvent | null = parseAmanUIEvent(raw);
+  const event: ConciergeUIEvent | null = parseConciergeUIEvent(raw);
   if (!event) {
     state.lastStatus = "Ignored malformed UI event";
     render();
@@ -181,26 +180,34 @@ function applyUIEvent(raw: unknown): void {
   applyValidatedUIEvent(event);
 }
 
-function findProperty(slug: string): AmanProperty | undefined {
-  return AMAN_PROPERTIES.find((p) => p.slug === slug);
+/** Lists what a focused hotel offers in one section; the overview adds nothing. */
+function sectionHtml(hotel: Hotel, section: string | null): string {
+  if (section !== "rooms" && section !== "dining" && section !== "wellness") return "";
+  const items = hotel[section]
+    .map(
+      (item) =>
+        `<li><strong>${escapeHtml(item.name)}</strong>: ${escapeHtml(item.description)}</li>`
+    )
+    .join("");
+  return `<ul class="notice">${items}</ul>`;
 }
 
 function render(): void {
   const activeId =
     document.activeElement instanceof HTMLElement ? document.activeElement.id : null;
 
-  const visible = AMAN_PROPERTIES.filter((p) => state.visibleSlugs.includes(p.slug));
+  const visible = HOTELS.filter((p) => state.visibleSlugs.includes(p.slug));
   const compared = state.compareSlugs
-    .map(findProperty)
-    .filter((p): p is AmanProperty => Boolean(p));
+    .map(findHotel)
+    .filter((p): p is Hotel => Boolean(p));
 
-  const draftProperty = state.inquiryDraft
-    ? findProperty(state.inquiryDraft.slug)
+  const draftHotel = state.inquiryDraft
+    ? findHotel(state.inquiryDraft.slug)
     : undefined;
 
   galleryPane.innerHTML = `
-    <div class="eyebrow">Independent Concept Prototype</div>
-    <h1>Aman Sanctuary Concierge</h1>
+    <div class="eyebrow">Fictional hotels, for demonstration only</div>
+    <h1>Requies</h1>
     <p class="subtitle">
       Interactive voice-and-avatar UI prototype. Commands arrive over a typed LiveKit
       data channel and can only curate, focus, compare, or stage an inquiry draft.
@@ -210,10 +217,7 @@ function render(): void {
       ${visible
         .map((p) => {
           const isFocused = state.focusedSlug === p.slug;
-          const sectionNote =
-            isFocused && state.focusedSection
-              ? `<div class="notice">Section: ${escapeHtml(state.focusedSection)}</div>`
-              : "";
+          const sectionNote = isFocused ? sectionHtml(p, state.focusedSection) : "";
           return `
             <article class="card ${isFocused ? "is-focused" : ""}" data-slug="${escapeHtml(p.slug)}">
               <div class="eyebrow">${escapeHtml(p.region)} · ${escapeHtml(p.setting)}</div>
@@ -239,7 +243,7 @@ function render(): void {
             <div class="card">
               <strong>${escapeHtml(p.name)}</strong>
               <div class="meta">${escapeHtml(p.location)}</div>
-              <div class="notice">Suites: ${escapeHtml(p.suites.join(", "))}</div>
+              <div class="notice">Rooms: ${escapeHtml(p.rooms.map((room) => room.name).join(", "))}</div>
             </div>
           `
             )
@@ -261,8 +265,8 @@ function render(): void {
   const draftHtml = draft
     ? `
         <p style="margin: 0.5rem 0;">
-          <strong>${escapeHtml(draftProperty?.name ?? draft.slug)}</strong><br />
-          ${escapeHtml(draft.suiteType)} · ${draft.guests} guests
+          <strong>${escapeHtml(draftHotel?.name ?? draft.slug)}</strong><br />
+          ${escapeHtml(draft.roomType)} · ${draft.guests} guests
           ${draft.nights ? `· ${draft.nights} nights` : ""}
         </p>
         ${draft.notes ? `<div class="notice">Notes: ${escapeHtml(draft.notes)}</div>` : ""}
@@ -290,11 +294,11 @@ function render(): void {
 
     <div class="sim-controls" style="margin-top: 1rem;">
       <div class="eyebrow">Offline Simulator</div>
-      <button id="sim-curate">Curate Asia (Tokyo & Kyoto)</button>
-      <button id="sim-focus">Focus Amangiri (Pavilions)</button>
-      <button id="sim-compare">Compare Tokyo, Kyoto & Amanzoe</button>
-      <button id="sim-stage" class="primary">Stage Kyoto Inquiry Draft</button>
-      <button id="sim-reset">Reset All Sanctuaries</button>
+      <button id="sim-curate">Show Asia (Yakushima & Raja Ampat)</button>
+      <button id="sim-focus">Focus Atacama (Rooms)</button>
+      <button id="sim-compare">Compare Yakushima, Obudu & Lofoten</button>
+      <button id="sim-stage" class="primary">Draft an Obudu Inquiry</button>
+      <button id="sim-reset">Show All Hotels</button>
     </div>
 
     <div class="drawer" style="margin-top: 1rem;">
@@ -360,38 +364,38 @@ function render(): void {
     applyUIEvent({
       type: "curate",
       region: "Asia",
-      slugs: ["aman-tokyo", "aman-kyoto"],
+      slugs: ["requies-yakushima", "requies-raja-ampat"],
     });
   });
 
   document.getElementById("sim-focus")?.addEventListener("click", () => {
     applyUIEvent({
       type: "focus",
-      slug: "amangiri",
-      section: "pavilions",
+      slug: "requies-atacama",
+      section: "rooms",
     });
   });
 
   document.getElementById("sim-compare")?.addEventListener("click", () => {
     applyUIEvent({
       type: "compare",
-      slugs: ["aman-tokyo", "aman-kyoto", "amanzoe"],
+      slugs: ["requies-yakushima", "requies-obudu", "requies-lofoten"],
     });
   });
 
   document.getElementById("sim-stage")?.addEventListener("click", () => {
     applyUIEvent({
       type: "stage_inquiry",
-      slug: "aman-kyoto",
-      suiteType: "Hotaru Pavilion",
+      slug: "requies-obudu",
+      roomType: "Mist Cottage",
       nights: 4,
       guests: 2,
-      notes: "Private transfer from Osaka/Kyoto station, late check-out",
+      notes: "Transfer from Calabar, late check-out",
     });
   });
 
   document.getElementById("sim-reset")?.addEventListener("click", () => {
-    state.visibleSlugs = AMAN_PROPERTIES.map((p) => p.slug);
+    state.visibleSlugs = HOTELS.map((p) => p.slug);
     state.focusedSlug = null;
     state.focusedSection = null;
     state.compareSlugs = [];

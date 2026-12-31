@@ -1,0 +1,134 @@
+[
+  {
+    "slug": "requies-yakushima",
+    "name": "Requies Yakushima",
+    "location": "Yakushima, Japan",
+    "region": "Asia",
+    "setting": "forest",
+    "tagline": "Cedar, moss and rain, with a hot bath at the end of every trail.",
+    "bestSeason": "March to May, October to November",
+    "rooms": [
+      { "name": "Moss Room", "description": "Ground floor, opening onto the moss garden.", "sleeps": 2 },
+      { "name": "Cedar Loft", "description": "Two levels in pale cedar, with a deep soaking tub upstairs.", "sleeps": 3 },
+      { "name": "Rain House", "description": "A house of its own beside the stream, with a covered veranda.", "sleeps": 4 }
+    ],
+    "dining": [
+      { "name": "Kodama", "description": "A ten-seat counter serving island fish and mountain vegetables." },
+      { "name": "The Tea Shelf", "description": "Local green tea and small sweets, all afternoon." }
+    ],
+    "wellness": [
+      { "name": "Forest Bath", "description": "Indoor and outdoor hot baths facing the trees." },
+      { "name": "Slow Walks", "description": "Guided walks among the old cedars, at your pace." }
+    ]
+  },
+  {
+    "slug": "requies-raja-ampat",
+    "name": "Requies Raja Ampat",
+    "location": "Raja Ampat, Indonesia",
+    "region": "Asia",
+    "setting": "island",
+    "tagline": "Twelve timber houses above a reef, and very little else.",
+    "bestSeason": "October to April",
+    "rooms": [
+      { "name": "Reef House", "description": "On stilts over the water, with steps down to the reef.", "sleeps": 2 },
+      { "name": "Palm House", "description": "Set back in the shade, a short walk from the jetty.", "sleeps": 2 },
+      { "name": "Two-House Suite", "description": "Two linked houses with a shared deck, for families.", "sleeps": 5 }
+    ],
+    "dining": [
+      { "name": "Low Tide", "description": "Grilled fish at one long table on the sand." },
+      { "name": "Jetty Bar", "description": "Cold drinks and fruit from sunrise to sunset." }
+    ],
+    "wellness": [
+      { "name": "Salt Room", "description": "Massage in an open-sided room above the lagoon." },
+      { "name": "Morning Swim", "description": "A guided swim along the reef before breakfast." }
+    ]
+  },
+  {
+    "slug": "requies-atacama",
+    "name": "Requies Atacama",
+    "location": "Atacama Desert, Chile",
+    "region": "Americas",
+    "setting": "desert",
+    "tagline": "Thick earth walls by day, an enormous sky by night.",
+    "bestSeason": "March to May, September to November",
+    "rooms": [
+      { "name": "Adobe Room", "description": "Cool and quiet, with a private walled patio.", "sleeps": 2 },
+      { "name": "Star Room", "description": "A roof terrace with a daybed for watching the sky.", "sleeps": 2 },
+      { "name": "Salt House", "description": "Two bedrooms and a plunge pool, facing the salt flats.", "sleeps": 4 }
+    ],
+    "dining": [
+      { "name": "Ember", "description": "Vegetables, lamb and bread cooked over an open fire." },
+      { "name": "Altura", "description": "A small bar for Chilean wine and desert herbs." }
+    ],
+    "wellness": [
+      { "name": "The Still Pool", "description": "A long, warm pool between two earth walls." },
+      { "name": "Night Sky Hour", "description": "An hour of stargazing with a guide and a blanket." }
+    ]
+  },
+  {
+    "slug": "requies-obudu",
+    "name": "Requies Obudu",
+    "location": "Obudu Plateau, Nigeria",
+    "region": "Africa",
+    "setting": "mountain",
+    "tagline": "Cool air, green ridges and a fire lit every evening.",
+    "bestSeason": "November to February",
+    "rooms": [
+      { "name": "Ridge Room", "description": "A wide window over the valley and a wood stove.", "sleeps": 2 },
+      { "name": "Mist Cottage", "description": "A stone cottage with its own garden and fireplace.", "sleeps": 3 },
+      { "name": "Plateau House", "description": "Three bedrooms around a courtyard, for a whole family.", "sleeps": 6 }
+    ],
+    "dining": [
+      { "name": "Hearth", "description": "Nigerian cooking built around the wood fire, from pepper soup to grilled fish." },
+      { "name": "The Long Porch", "description": "Breakfast and coffee above the clouds." }
+    ],
+    "wellness": [
+      { "name": "Steam House", "description": "A herbal steam room and a cold plunge." },
+      { "name": "Ridge Walk", "description": "A gentle guided walk along the plateau at sunrise." }
+    ]
+  },
+  {
+    "slug": "requies-lofoten",
+    "name": "Requies Lofoten",
+    "location": "Lofoten, Norway",
+    "region": "Europe",
+    "setting": "coast",
+    "tagline": "Red timber cabins between steep mountains and a cold, clear sea.",
+    "bestSeason": "June to August for late light, October to March for the aurora",
+    "rooms": [
+      { "name": "Harbour Cabin", "description": "A restored fishing cabin right on the quay.", "sleeps": 2 },
+      { "name": "Skylight Cabin", "description": "A glass roof above the bed for summer light and winter aurora.", "sleeps": 2 },
+      { "name": "Boathouse", "description": "Two floors over the water, with a private sauna.", "sleeps": 4 }
+    ],
+    "dining": [
+      { "name": "Quay", "description": "Cod, shellfish and seaweed, landed a few steps away." },
+      { "name": "The Drying Loft", "description": "Soup, bread and aquavit under the old rafters." }
+    ],
+    "wellness": [
+      { "name": "Sea Sauna", "description": "A wood-fired sauna with a ladder into the sea." },
+      { "name": "Warm Room", "description": "Massage and hot stones, with a view of the harbour." }
+    ]
+  },
+  {
+    "slug": "requies-valletta",
+    "name": "Requies Valletta",
+    "location": "Valletta, Malta",
+    "region": "Europe",
+    "setting": "city",
+    "tagline": "A limestone townhouse that goes quiet when you close the door.",
+    "bestSeason": "April to June, September to October",
+    "rooms": [
+      { "name": "Courtyard Room", "description": "Facing the inner courtyard and its lemon trees.", "sleeps": 2 },
+      { "name": "Balcony Room", "description": "A painted wooden balcony over the street.", "sleeps": 2 },
+      { "name": "Harbour Suite", "description": "The top floor, with a terrace over the harbour.", "sleeps": 4 }
+    ],
+    "dining": [
+      { "name": "Cistern", "description": "Maltese dishes in a vaulted stone cellar." },
+      { "name": "Roof Garden", "description": "Small plates and local wine as the bells ring." }
+    ],
+    "wellness": [
+      { "name": "Stone Baths", "description": "Warm, hot and cold pools cut into the limestone." },
+      { "name": "Quiet Room", "description": "Reading chairs, dim light and no phones." }
+    ]
+  }
+]

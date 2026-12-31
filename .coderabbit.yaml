@@ -27,6 +27,10 @@ reviews:
       instructions: >-
         Mints LiveKit tokens. Treat every request as hostile. API secrets must
         never appear in a response or a log.
+    - path: "shared/hotels.json"
+      instructions: >-
+        Invented hotels in real places, read by both the site and the agent. Flag any
+        real hotel or brand name. Must not contain prices.
     - path: "web/src/contracts/events.ts"
       instructions: >-
         Validates untrusted messages. Must stay free of DOM and LiveKit imports,

@@ -6,7 +6,7 @@ import {
   type RemoteTrack,
   type RemoteTrackPublication,
 } from "livekit-client";
-import { parseAmanUIEvent, type AmanUIEvent } from "../contracts/events";
+import { parseConciergeUIEvent, type ConciergeUIEvent } from "../contracts/events";
 
 export type ConciergeConnectionState =
   | "disconnected"
@@ -28,7 +28,7 @@ export interface ConciergeClientOptions {
   videoContainer?: HTMLElement | null;
   audioContainer?: HTMLElement | null;
   onStateChange?: (state: ConciergeConnectionState, detail?: string) => void;
-  onUIEvent?: (event: AmanUIEvent) => void;
+  onUIEvent?: (event: ConciergeUIEvent) => void;
   onInvalidPayload?: (rawText: string, topic?: string) => void;
 }
 
@@ -58,18 +58,18 @@ export function decodeDataChannelPayload(
 export function parseDataChannelEvent(
   payload: Uint8Array,
   decoder = createFatalUtf8Decoder()
-): { event: AmanUIEvent | null; rawText: string } {
+): { event: ConciergeUIEvent | null; rawText: string } {
   let rawText = "";
   try {
     rawText = decoder.decode(payload);
     const parsed: unknown = JSON.parse(rawText);
-    return { event: parseAmanUIEvent(parsed), rawText };
+    return { event: parseConciergeUIEvent(parsed), rawText };
   } catch {
     return { event: null, rawText };
   }
 }
 
-export class AmanLiveKitConciergeClient {
+export class ConciergeClient {
   private room: Room | null = null;
   private attemptId = 0;
   private readonly decoder = createFatalUtf8Decoder();
@@ -80,9 +80,9 @@ export class AmanLiveKitConciergeClient {
     this.options = options;
     this.config = {
       tokenEndpoint: options.tokenEndpoint ?? "/token",
-      roomName: options.roomName ?? "aman-concierge-demo",
+      roomName: options.roomName ?? "requies-demo",
       identity: options.identity ?? `guest-${crypto.randomUUID().slice(0, 8)}`,
-      topic: "topic" in options ? options.topic : "aman.ui",
+      topic: "topic" in options ? options.topic : "requies.ui",
     };
   }
 

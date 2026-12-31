@@ -8,7 +8,7 @@ from livekit import api
 
 load_dotenv()
 
-DEFAULT_ROOM = os.getenv("LIVEKIT_ROOM_NAME", "aman-concierge-demo")
+DEFAULT_ROOM = os.getenv("LIVEKIT_ROOM_NAME", "requies-demo")
 MAX_IDENTIFIER_LENGTH = 128
 
 
@@ -24,7 +24,7 @@ def _require_livekit_credentials() -> tuple[str, str, str]:
 
 
 async def health_handler(_request: web.Request) -> web.Response:
-    return web.json_response({"status": "ok", "service": "aman-concierge-token-server"})
+    return web.json_response({"status": "ok", "service": "requies-token-server"})
 
 
 async def token_handler(request: web.Request) -> web.Response:

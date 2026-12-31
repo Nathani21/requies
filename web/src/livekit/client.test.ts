@@ -6,14 +6,14 @@ const encoder = new TextEncoder();
 describe("parseDataChannelEvent", () => {
   it("accepts a valid curate payload", () => {
     const bytes = encoder.encode(
-      JSON.stringify({ type: "curate", region: "Asia", slugs: ["aman-kyoto"] })
+      JSON.stringify({ type: "curate", region: "Africa", slugs: ["requies-obudu"] })
     );
     const { event } = parseDataChannelEvent(bytes);
     expect(event).toEqual({
       type: "curate",
-      region: "Asia",
+      region: "Africa",
       setting: undefined,
-      slugs: ["aman-kyoto"],
+      slugs: ["requies-obudu"],
     });
   });
 

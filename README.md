@@ -6,7 +6,7 @@ A concept website for a fictional hotel group, with an AI concierge you talk to.
 
 *Requies* is Latin for "rest".
 
-> **Fictional, for demonstration only.** Requies is not a real hotel group and nothing can be booked here. The project began as a prototype themed on real hotels, and some of that sample content is still in the code. It is being replaced with invented hotels.
+> **Fictional, for demonstration only.** Requies is not a real hotel group and nothing can be booked here. The places are real, but the hotels, rooms and restaurants are invented.
 
 ## Status
 
@@ -21,7 +21,8 @@ Work in progress, not deployed.
 |---|---|
 | `web/` | Vite + TypeScript site. Joins a LiveKit room, shows the avatar and checks every event before the page reacts |
 | `agent/agent.py` | LiveKit agent: OpenAI for language and speech, a Synthesia avatar for the face |
-| `agent/events.py` | The hotel list and the rules for the events the agent may send |
+| `agent/events.py` | The rules for the events the agent may send |
+| `shared/hotels.json` | The invented hotels, read by both the site and the agent |
 | `agent/server.py` | Small token server, so the API keys never reach the browser |
 
 The agent sends four kinds of event: `curate`, `focus`, `compare` and `stage_inquiry`. It has no tool for booking, pricing or payment.
@@ -67,14 +68,14 @@ python agent.py dev
 
 ## Run the tests
 
-Website (5 tests):
+Website (19 tests):
 
 ```powershell
 cd web
 npm test
 ```
 
-Agent (7 tests), with the virtual environment active:
+Agent (24 tests), with the virtual environment active:
 
 ```powershell
 python -m pytest

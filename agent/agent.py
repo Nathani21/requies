@@ -7,14 +7,14 @@ from typing import Any
 
 from dotenv import load_dotenv
 from livekit import agents, rtc
-from livekit.agents import Agent, AgentServer, AgentSession, RunContext, function_tool
+from livekit.agents import Agent, AgentServer, AgentSession, RunContext, ToolError, function_tool
 from livekit.plugins import openai, synthesia
 
-from events import AMAN_PROPERTIES, UI_TOPIC, build_ui_event
+from events import HOTELS, UI_TOPIC, build_ui_event, describe_hotels
 
 load_dotenv()
 
-logger = logging.getLogger("aman-concierge-agent")
+logger = logging.getLogger("requies-agent")
 
 
 async def publish_ui_event(room: rtc.Room, event: dict[str, Any]) -> None:
@@ -24,6 +24,14 @@ async def publish_ui_event(room: rtc.Room, event: dict[str, Any]) -> None:
         reliable=True,
         topic=UI_TOPIC,
     )
+
+
+def _build_event(event_type: str, **payload: Any) -> dict[str, Any]:
+    """Build an event, telling the model what was wrong so it can correct itself."""
+    try:
+        return build_ui_event(event_type, **payload)
+    except ValueError as exc:
+        raise ToolError(str(exc)) from exc
 
 
 def _parse_avatar_ids() -> list[str]:
@@ -42,61 +50,58 @@ def _parse_avatar_ids() -> list[str]:
     return ids
 
 
-class AmanConciergeAgent(Agent):
-    """Read-only luxury sanctuary concierge; never executes bookings or payments."""
+class ConciergeAgent(Agent):
+    """Read-only hotel concierge; never executes bookings or payments."""
 
     def __init__(self, room: rtc.Room) -> None:
-        catalog_summary = "\n".join(
-            f"- {slug}: {meta['name']} ({meta['region']}, {meta['setting']}) — {meta['tagline']}"
-            for slug, meta in AMAN_PROPERTIES.items()
-        )
         super().__init__(
             instructions=(
-                "You are an independent concept prototype concierge for Aman sanctuaries. "
-                "Speak with calm, unhurried editorial poise. Never claim official affiliation "
-                "with Aman Resorts, and never promise confirmed reservations, pricing, or "
-                "payment processing. Use your tools to curate, focus, compare, or stage an "
-                "inquiry draft for human review.\n\n"
-                f"Available sanctuaries:\n{catalog_summary}"
+                "You are the concierge for Requies, a fictional hotel group in a demonstration "
+                "website. Speak calmly and briefly. If asked, say plainly that Requies is "
+                "fictional and nothing can be booked. Never promise a reservation, a price or a "
+                "payment. Use only the hotels, rooms, dining and wellness listed below; if "
+                "something is not listed, say you don't know. Use your tools to filter, focus, "
+                "compare, or draft an inquiry for the guest to review.\n\n"
+                f"Hotels:\n{describe_hotels()}"
             )
         )
         self._room = room
 
     @function_tool
-    async def curate_sanctuaries(
+    async def curate_hotels(
         self,
         context: RunContext,
         slugs: list[str],
         region: str | None = None,
     ) -> str:
-        """Filter the gallery to a curated subset of Aman sanctuary slugs."""
-        event = build_ui_event("curate", slugs=slugs, region=region)
+        """Show only the hotels with these slugs. An empty list shows every hotel."""
+        event = _build_event("curate", slugs=slugs, region=region)
         await publish_ui_event(self._room, event)
-        names = [AMAN_PROPERTIES[s]["name"] for s in event["slugs"]]
+        names = [HOTELS[s]["name"] for s in event["slugs"]]
         return f"Updated gallery to show: {', '.join(names)}."
 
     @function_tool
-    async def focus_sanctuary(
+    async def focus_hotel(
         self,
         context: RunContext,
         slug: str,
         section: str = "overview",
     ) -> str:
-        """Highlight a specific sanctuary and section in the UI."""
-        event = build_ui_event("focus", slug=slug, section=section)
+        """Highlight one hotel. Section is overview, rooms, dining or wellness."""
+        event = _build_event("focus", slug=slug, section=section)
         await publish_ui_event(self._room, event)
-        return f"Focused {AMAN_PROPERTIES[slug]['name']} ({event['section']})."
+        return f"Focused {HOTELS[slug]['name']} ({event['section']})."
 
     @function_tool
-    async def compare_sanctuaries(
+    async def compare_hotels(
         self,
         context: RunContext,
         slugs: list[str],
     ) -> str:
-        """Open a side-by-side comparison strip for two or more sanctuaries."""
-        event = build_ui_event("compare", slugs=slugs)
+        """Compare two or three hotels side by side."""
+        event = _build_event("compare", slugs=slugs)
         await publish_ui_event(self._room, event)
-        names = [AMAN_PROPERTIES[s]["name"] for s in event["slugs"]]
+        names = [HOTELS[s]["name"] for s in event["slugs"]]
         return f"Comparing: {', '.join(names)}."
 
     @function_tool
@@ -104,17 +109,20 @@ class AmanConciergeAgent(Agent):
         self,
         context: RunContext,
         slug: str,
-        suite_type: str,
+        room_type: str,
         guests: int = 2,
         nights: int | None = None,
         check_in: str | None = None,
         notes: str | None = None,
     ) -> str:
-        """Stage a non-binding inquiry draft for human approval; does not book or charge."""
-        event = build_ui_event(
+        """Draft an inquiry for the guest to review. Does not book or charge.
+
+        room_type must be one of that hotel's rooms.
+        """
+        event = _build_event(
             "stage_inquiry",
             slug=slug,
-            suiteType=suite_type,
+            roomType=room_type,
             guests=guests,
             nights=nights,
             checkIn=check_in,
@@ -122,8 +130,8 @@ class AmanConciergeAgent(Agent):
         )
         await publish_ui_event(self._room, event)
         return (
-            f"Staged inquiry draft for {AMAN_PROPERTIES[slug]['name']} "
-            f"({event['suiteType']}, {event['guests']} guests). Awaiting guest review."
+            f"Staged inquiry draft for {HOTELS[slug]['name']} "
+            f"({event['roomType']}, {event['guests']} guests). Awaiting guest review."
         )
 
 
@@ -145,20 +153,20 @@ async def entrypoint(ctx: agents.JobContext) -> None:
         avatar_config=synthesia.AvatarConfig(avatar_ids=avatar_ids),
         api_key=os.getenv("SYNTHESIA_API_KEY"),
         avatar_participant_identity=os.getenv(
-            "SYNTHESIA_PARTICIPANT_IDENTITY", "aman-synthesia-avatar"
+            "SYNTHESIA_PARTICIPANT_IDENTITY", "requies-avatar"
         ),
         avatar_participant_name=os.getenv(
-            "SYNTHESIA_PARTICIPANT_NAME", "Aman Concierge"
+            "SYNTHESIA_PARTICIPANT_NAME", "Requies Concierge"
         ),
     )
 
     # Start Synthesia before AgentSession.start() so audio routes cleanly to the avatar.
     await avatar.start(session, room=ctx.room)
-    await session.start(room=ctx.room, agent=AmanConciergeAgent(ctx.room))
+    await session.start(room=ctx.room, agent=ConciergeAgent(ctx.room))
     await session.generate_reply(
         instructions=(
-            "Welcome the guest warmly to this independent concept prototype of the "
-            "Aman Sanctuary Concierge, and ask what setting or region they are drawn to."
+            "Welcome the guest to Requies in one or two sentences, mention that it is a "
+            "fictional hotel group, and ask what setting or region they are drawn to."
         )
     )
 
